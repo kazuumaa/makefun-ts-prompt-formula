@@ -2,7 +2,7 @@
 // Writes the reusable prompt formula to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
 // The formula must be 1-1000 UTF-8 characters, not only whitespace (the sealed gate).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const FORMULA = [
@@ -27,6 +27,12 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
   const outPath = join(outDir, "entry.txt");
   writeFileSync(outPath, text, "utf8");
+  // Self-verify: read the file back and confirm it holds exactly the
+  // intended formula, byte for byte.
+  const written = readFileSync(outPath, "utf8");
+  if (written !== text) {
+    throw new Error("entry.txt does not match the intended formula");
+  }
   console.log(`wrote ${chars} characters to ${outPath}`);
 }
 
